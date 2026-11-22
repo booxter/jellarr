@@ -370,11 +370,11 @@ export function createJellyfinClient(
       return res.data as PluginInfoSchema[];
     },
 
-    async installPackage(name: string): Promise<void> {
+    async installPackage(name: string, id?: string): Promise<void> {
       const res: PostInstallPackageResponse = await client.POST(
         "/Packages/Installed/{name}",
         {
-          params: { path: { name } },
+          params: { path: { name }, query: { assemblyGuid: id } },
         },
       );
       if (res.error) {

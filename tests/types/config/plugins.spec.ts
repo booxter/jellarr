@@ -44,6 +44,21 @@ describe("PluginConfig", () => {
     }
   });
 
+  it("accepts a plugin GUID", () => {
+    const plugin = {
+      name: "Language Tags",
+      id: "e6ee25c2-d12c-4382-a48c-66ee9c1c33cb",
+    };
+
+    expect(PluginConfigType.parse(plugin)).toEqual(plugin);
+  });
+
+  it("rejects malformed plugin IDs", () => {
+    const plugin = { name: "Language Tags", id: "LanguageTags" };
+
+    expect(PluginConfigType.safeParse(plugin).success).toBe(false);
+  });
+
   it("should reject missing name", () => {
     // Arrange
     const invalidConfig: Record<string, never> = {};

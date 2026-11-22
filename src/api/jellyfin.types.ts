@@ -89,7 +89,7 @@ export interface JellyfinClient {
   ): Promise<void>;
   completeStartupWizard(): Promise<void>;
   getPlugins(): Promise<PluginInfoSchema[]>;
-  installPackage(name: string): Promise<void>;
+  installPackage(name: string, id?: string): Promise<void>;
   getPluginConfiguration(
     pluginId: string,
   ): Promise<BasePluginConfigurationSchema>;

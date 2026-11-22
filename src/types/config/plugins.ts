@@ -11,10 +11,12 @@ export type PluginConfigurationConfig = z.infer<
 
 export const PluginConfigType: z.ZodObject<{
   name: z.ZodString;
+  id: z.ZodOptional<z.ZodGUID>;
   configuration: z.ZodOptional<typeof PluginConfigurationConfigType>;
 }> = z
   .object({
     name: z.string().min(1, "Plugin name cannot be empty"),
+    id: z.guid().optional(),
     configuration: PluginConfigurationConfigType.optional(),
   })
   .strict();

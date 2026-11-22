@@ -8,7 +8,6 @@ import type {
 import type {
   PluginInfoSchema,
   BasePluginConfigurationSchema,
-  PluginConfigurationSchema,
 } from "../types/schema/plugins";
 import { ChangeSetBuilder } from "../lib/changeset";
 import { applyChangeset, diff, type IChange } from "json-diff-ts";
@@ -26,6 +25,24 @@ function isPluginConfigurationMissingError(error: unknown): boolean {
   return error instanceof Error && /failed:\s*404$/.test(error.message);
 }
 
+function normalizePluginId(id: string): string {
+  return id.replaceAll("-", "").toLowerCase();
+}
+
+function findInstalledPlugin(
+  installed: PluginInfoSchema[],
+  desired: PluginConfig,
+): PluginInfoSchema | undefined {
+  if (!desired.id) {
+    return installed.find((plugin) => plugin.Name === desired.name);
+  }
+
+  const id = normalizePluginId(desired.id);
+  return installed.find(
+    (plugin) => plugin.Id && normalizePluginId(plugin.Id) === id,
+  );
+}
+
 export function calculatePluginsToInstall(
   installedPlugins: PluginInfoSchema[],
   desired: PluginConfigList,
@@ -33,10 +50,7 @@ export function calculatePluginsToInstall(
   if (desired.length === 0) return undefined;
 
   const pluginsToInstall: PluginConfig[] = desired.filter(
-    (desiredPlugin: PluginConfig) =>
-      !installedPlugins.find(
-        (plugin: PluginInfoSchema) => plugin.Name === desiredPlugin.name,
-      ),
+    (plugin) => !findInstalledPlugin(installedPlugins, plugin),
   );
 
   pluginsToInstall.forEach((plugin: PluginConfig) => {
@@ -53,34 +67,8 @@ export async function installPlugins(
   if (!plugins) return;
 
   for (const plugin of plugins) {
-    await client.installPackage(plugin.name);
+    await client.installPackage(plugin.name, plugin.id);
   }
-}
-
-export async function getPluginConfigurationSchemaByName(
-  client: JellyfinClient,
-  current: PluginInfoSchema[],
-): Promise<Map<string, PluginConfigurationSchema>> {
-  const pluginConfigurationSchemaByName: Map<
-    string,
-    PluginConfigurationSchema
-  > = new Map();
-
-  for (const pluginInfo of current) {
-    if (pluginInfo.Id && pluginInfo.Name) {
-      try {
-        pluginConfigurationSchemaByName.set(pluginInfo.Name, {
-          id: pluginInfo.Id,
-          configuration: await client.getPluginConfiguration(pluginInfo.Id),
-        });
-      } catch (error) {
-        if (isPluginConfigurationMissingError(error)) continue;
-        throw error;
-      }
-    }
-  }
-
-  return pluginConfigurationSchemaByName;
 }
 
 export function calculatePluginConfigurationDiff(
@@ -102,41 +90,39 @@ export function calculatePluginConfigurationDiff(
   return undefined;
 }
 
-export function calculatePluginConfigurationsDiff(
-  currentPluginConfigurationsByName: Map<string, PluginConfigurationSchema>,
+export async function getPluginConfigurationsToUpdate(
+  client: Pick<JellyfinClient, "getPluginConfiguration">,
+  installed: PluginInfoSchema[],
   desired: PluginConfigList,
-): Map<string, BasePluginConfigurationSchema> | undefined {
-  if (desired.length === 0) return undefined;
-
+): Promise<Map<string, BasePluginConfigurationSchema> | undefined> {
   const pluginConfigurationsToUpdate: Map<
     string,
     BasePluginConfigurationSchema
   > = new Map();
 
-  desired.forEach((desiredPluginConfiguration: PluginConfig) => {
-    if (desiredPluginConfiguration.configuration) {
-      const currentPluginConfiguration: PluginConfigurationSchema | undefined =
-        currentPluginConfigurationsByName.get(desiredPluginConfiguration.name);
+  for (const plugin of desired) {
+    if (!plugin.configuration) continue;
 
-      if (currentPluginConfiguration) {
-        const configurationDiff: BasePluginConfigurationSchema | undefined =
-          calculatePluginConfigurationDiff(
-            currentPluginConfiguration.configuration,
-            desiredPluginConfiguration.configuration,
-          );
+    const id = findInstalledPlugin(installed, plugin)?.Id;
+    if (!id) continue;
 
-        if (configurationDiff) {
-          logger.info(
-            `Updating plugin configuration: ${desiredPluginConfiguration.name}`,
-          );
-          pluginConfigurationsToUpdate.set(
-            currentPluginConfiguration.id,
-            configurationDiff,
-          );
-        }
-      }
+    let current: BasePluginConfigurationSchema;
+    try {
+      current = await client.getPluginConfiguration(id);
+    } catch (error) {
+      if (isPluginConfigurationMissingError(error)) continue;
+      throw error;
     }
-  });
+
+    const updated = calculatePluginConfigurationDiff(
+      current,
+      plugin.configuration,
+    );
+    if (updated) {
+      logger.info(`Updating plugin configuration: ${plugin.name}`);
+      pluginConfigurationsToUpdate.set(id, updated);
+    }
+  }
 
   return pluginConfigurationsToUpdate.size > 0
     ? pluginConfigurationsToUpdate

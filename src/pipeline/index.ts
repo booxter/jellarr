@@ -43,9 +43,8 @@ import {
 import {
   calculatePluginsToInstall,
   installPlugins,
-  calculatePluginConfigurationsDiff,
   applyPluginConfigurations,
-  getPluginConfigurationSchemaByName,
+  getPluginConfigurationsToUpdate,
 } from "../apply/plugins";
 import type { PluginConfig } from "../types/config/plugins";
 
@@ -248,11 +247,9 @@ export async function runPipeline(path: string): Promise<void> {
 
     const pluginConfigurationsToUpdate:
       | Map<string, BasePluginConfigurationSchema>
-      | undefined = calculatePluginConfigurationsDiff(
-      await getPluginConfigurationSchemaByName(
-        jellyfinClient,
-        installedPlugins,
-      ),
+      | undefined = await getPluginConfigurationsToUpdate(
+      jellyfinClient,
+      installedPlugins,
       cfg.plugins,
     );
 

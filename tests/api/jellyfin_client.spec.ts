@@ -9,6 +9,10 @@ import {
 } from "vitest";
 import { createJellyfinClient } from "../../src/api/jellyfin_client";
 import type { JellyfinClient } from "../../src/api/jellyfin.types";
+import {
+  calculatePluginsToInstall,
+  installPlugins,
+} from "../../src/apply/plugins";
 import type { ServerConfigurationSchema } from "../../src/types/schema/system";
 import type {
   VirtualFolderInfoSchema,
@@ -926,6 +930,21 @@ describe("api/jf Plugins façade", () => {
     const req: Request = getLastRequest();
     expect(req.method).toBe("POST");
     expect(req.url).toMatch(/\/Packages\/Installed\/Playback%20Reporting$/);
+  });
+
+  it("installs the configured catalog package when its ID is missing", async () => {
+    mockFetchNoContent(204);
+    const client = createJellyfinClient(baseUrl, apiKey);
+    const plugin = {
+      name: "Language Tags",
+      id: "e6ee25c2-d12c-4382-a48c-66ee9c1c33cb",
+    };
+
+    await installPlugins(client, calculatePluginsToInstall([], [plugin]));
+
+    const url = new URL(getLastRequest().url);
+    expect(url.pathname).toBe("/Packages/Installed/Language%20Tags");
+    expect(url.searchParams.get("assemblyGuid")).toBe(plugin.id);
   });
 
   it("when POST /Packages/Installed/{name} fails then it throws an error with status", async (): Promise<void> => {

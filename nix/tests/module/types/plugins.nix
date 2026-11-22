@@ -28,6 +28,19 @@ in [
       }
     ])
 
+  (assertEq "with a plugin ID" (mkPluginsConfig [
+      {
+        name = "Language Tags";
+        id = "e6ee25c2-d12c-4382-a48c-66ee9c1c33cb";
+        configuration = null;
+      }
+    ]) [
+      {
+        name = "Language Tags";
+        id = "e6ee25c2-d12c-4382-a48c-66ee9c1c33cb";
+      }
+    ])
+
   (assertEq "configuration with various types" (mkPluginsConfig [
       {
         name = "SomePlugin";

@@ -372,6 +372,10 @@ plugins:
       TraktUsers:
         - ExtraLogging: true
 
+  # Use an ID when the installed name differs from the catalog name
+  - name: "Language Tags"
+    id: "e6ee25c2-d12c-4382-a48c-66ee9c1c33cb"
+
   # Multiple plugins
   - name: "Playback Reporting"
   - name: "Fanart"
@@ -383,7 +387,9 @@ plugins:
 
 - Plugins are installed from repositories configured in
   `system.pluginRepositories`
-- Plugin names must match exactly (case-sensitive)
+- Plugin names must match exactly (case-sensitive) when no `id` is set.
+- Set `id` to the plugin's GUID to identify it for installation and
+  configuration. Keep `name` set to the catalog name.
 - The `configuration` field accepts arbitrary key-value pairs specific to each
   plugin
 - Only specified configuration fields are updated; unspecified fields are
