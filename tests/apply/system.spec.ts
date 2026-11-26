@@ -370,6 +370,73 @@ describe("apply/system", () => {
     });
 
     describe("pluginRepositories (Array)", () => {
+      it.each([0, 1])(
+        "should replace six repositories with %i in one reconciliation",
+        (count: number) => {
+          const current: ServerConfigurationSchema = {
+            EnableMetrics: true,
+            PluginRepositories: [
+              {
+                Name: "Stable",
+                Url: "https://example.com/stable",
+                Enabled: true,
+              },
+              {
+                Name: "Languages",
+                Url: "https://example.com/languages",
+                Enabled: true,
+              },
+              {
+                Name: "Letterboxd",
+                Url: "https://example.com/letterboxd",
+                Enabled: true,
+              },
+              {
+                Name: "Polyglot",
+                Url: "https://example.com/polyglot",
+                Enabled: true,
+              },
+              {
+                Name: "ThePornDB",
+                Url: "https://example.com/porndb",
+                Enabled: true,
+              },
+              {
+                Name: "Meilisearch",
+                Url: "https://example.com/meilisearch",
+                Enabled: true,
+              },
+            ],
+          } as ServerConfigurationSchema;
+          const desired: SystemConfig = {
+            pluginRepositories: [
+              {
+                name: "Local builds",
+                url: "http://127.0.0.1:8181/manifest.json",
+                enabled: true,
+              },
+            ].slice(0, count),
+          };
+
+          const result: ServerConfigurationSchema | undefined =
+            calculateSystemDiff(current, desired);
+
+          expect(result?.PluginRepositories).toEqual(
+            [
+              {
+                Name: "Local builds",
+                Url: "http://127.0.0.1:8181/manifest.json",
+                Enabled: true,
+              },
+            ].slice(0, count),
+          );
+          expect(result?.EnableMetrics).toBe(true);
+          expect(
+            calculateSystemDiff(result as ServerConfigurationSchema, desired),
+          ).toBeUndefined();
+        },
+      );
+
       it("should preserve PluginRepositories when pluginRepositories is undefined (current: populated)", () => {
         // Arrange
         const existingRepos: Array<{

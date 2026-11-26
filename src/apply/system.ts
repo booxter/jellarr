@@ -5,7 +5,7 @@ import { mapSystemConfigurationConfigToSchema } from "../mappers/system";
 import { type SystemConfig } from "../types/config/system";
 import { type ServerConfigurationSchema } from "../types/schema/system";
 import { deepEqual } from "fast-equals";
-import { diff, applyChangeset, type IChange } from "json-diff-ts";
+import { diff, applyChangeset, Operation, type IChange } from "json-diff-ts";
 
 export function calculateSystemDiff(
   current: ServerConfigurationSchema,
@@ -48,17 +48,6 @@ export function calculateSystemDiff(
       .toArray(),
 
     ...new ChangeSetBuilder(
-      diff(current, next, {
-        embeddedObjKeys: { ".": "Name" },
-        treatTypeChangeAsReplace: false,
-      }),
-    )
-      .withKey("PluginRepositories")
-      .withoutRemoves()
-      .atomize()
-      .toArray(),
-
-    ...new ChangeSetBuilder(
       diff(current, next, { treatTypeChangeAsReplace: false }),
     )
       .withKey("TrickplayOptions")
@@ -70,9 +59,24 @@ export function calculateSystemDiff(
     .unatomize()
     .toArray();
 
+  if (
+    next.PluginRepositories !== undefined &&
+    !deepEqual(current.PluginRepositories, next.PluginRepositories)
+  ) {
+    patch.push({
+      type: Operation.UPDATE,
+      key: "PluginRepositories",
+      value: next.PluginRepositories,
+      oldValue: current.PluginRepositories,
+    });
+  }
+
   if (patch.length != 0) {
-    const original = structuredClone(current);
-    const updated = applyChangeset(current, patch) as ServerConfigurationSchema;
+    const original: ServerConfigurationSchema = structuredClone(current);
+    const updated: ServerConfigurationSchema = applyChangeset(
+      current,
+      patch,
+    ) as ServerConfigurationSchema;
     if (deepEqual(updated, original)) {
       return undefined;
     }
