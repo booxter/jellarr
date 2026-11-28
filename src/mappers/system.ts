@@ -52,6 +52,10 @@ export function mapSystemConfigurationConfigToSchema(
     out.EnableMetrics = desired.enableMetrics;
   }
 
+  if (desired.inactiveSessionThreshold !== undefined) {
+    out.InactiveSessionThreshold = desired.inactiveSessionThreshold;
+  }
+
   if (desired.pluginRepositories !== undefined) {
     out.PluginRepositories = toPluginRepositorySchemas(
       desired.pluginRepositories,

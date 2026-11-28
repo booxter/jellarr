@@ -50,6 +50,14 @@ export function calculateSystemDiff(
     ...new ChangeSetBuilder(
       diff(current, next, { treatTypeChangeAsReplace: false }),
     )
+      .withKey("InactiveSessionThreshold")
+      .withoutRemoves()
+      .atomize()
+      .toArray(),
+
+    ...new ChangeSetBuilder(
+      diff(current, next, { treatTypeChangeAsReplace: false }),
+    )
       .withKey("TrickplayOptions")
       .withoutRemoves()
       .atomize()

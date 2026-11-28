@@ -29,6 +29,7 @@ export const SystemConfigType: z.ZodObject<{
   libraryScanFanoutConcurrency: z.ZodOptional<z.ZodNumber>;
   parallelImageEncodingLimit: z.ZodOptional<z.ZodNumber>;
   enableMetrics: z.ZodOptional<z.ZodBoolean>;
+  inactiveSessionThreshold: z.ZodOptional<z.ZodNumber>;
   pluginRepositories: z.ZodOptional<
     z.ZodArray<typeof PluginRepositoryConfigType>
   >;
@@ -39,6 +40,7 @@ export const SystemConfigType: z.ZodObject<{
     libraryScanFanoutConcurrency: z.number().int().optional(),
     parallelImageEncodingLimit: z.number().int().optional(),
     enableMetrics: z.boolean().optional(),
+    inactiveSessionThreshold: z.number().int().nonnegative().optional(),
     pluginRepositories: z.array(PluginRepositoryConfigType).optional(),
     trickplayOptions: TrickplayOptionsConfigType.optional(),
   })

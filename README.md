@@ -182,6 +182,7 @@ version: 1
 base_url: "http://localhost:8096"
 system:
   enableMetrics: true # Enable Prometheus metrics endpoint
+  inactiveSessionThreshold: 60 # Stop playback after this many paused minutes; 0 disables
   pluginRepositories:
     - name: "Jellyfin Official"
       url: "https://repo.jellyfin.org/releases/plugin/manifest.json"

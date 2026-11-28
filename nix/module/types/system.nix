@@ -62,6 +62,11 @@
         default = null;
         description = "Enable Prometheus metrics endpoint.";
       };
+      inactiveSessionThreshold = mkOption {
+        type = nullOr types.ints.unsigned;
+        default = null;
+        description = "Minutes of paused playback before sending a stop command. Set to 0 to disable.";
+      };
       pluginRepositories = mkOption {
         type = nullOr (types.listOf pluginRepositoryConfigType);
         default = null;
@@ -97,6 +102,7 @@
     // optionalAttrs (c ? libraryScanFanoutConcurrency && c.libraryScanFanoutConcurrency != null) {inherit (c) libraryScanFanoutConcurrency;}
     // optionalAttrs (c ? parallelImageEncodingLimit && c.parallelImageEncodingLimit != null) {inherit (c) parallelImageEncodingLimit;}
     // optionalAttrs (c ? enableMetrics && c.enableMetrics != null) {inherit (c) enableMetrics;}
+    // optionalAttrs (c ? inactiveSessionThreshold && c.inactiveSessionThreshold != null) {inherit (c) inactiveSessionThreshold;}
     // optionalAttrs (c ? pluginRepositories && c.pluginRepositories != null) {
       pluginRepositories = map (repo:
         assert repo.name != "" || throw "Plugin repository name cannot be empty"; {

@@ -12,6 +12,7 @@
     libraryScanFanoutConcurrency = null;
     parallelImageEncodingLimit = null;
     enableMetrics = null;
+    inactiveSessionThreshold = null;
     pluginRepositories = null;
     trickplayOptions = null;
   };
@@ -28,6 +29,14 @@ in [
 
   (assertEq "enableMetrics false" (mkSystemConfig (nullConfig // {enableMetrics = false;})) {
     enableMetrics = false;
+  })
+
+  (assertEq "paused session timeout" (mkSystemConfig (nullConfig // {inactiveSessionThreshold = 60;})) {
+    inactiveSessionThreshold = 60;
+  })
+
+  (assertEq "disabled paused session timeout" (mkSystemConfig (nullConfig // {inactiveSessionThreshold = 0;})) {
+    inactiveSessionThreshold = 0;
   })
 
   (assertEq "libraryScanFanoutConcurrency only" (mkSystemConfig (nullConfig // {libraryScanFanoutConcurrency = 0;})) {
